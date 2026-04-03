@@ -48,54 +48,23 @@ def play_one_game(
             - value:        float，从当前方（走棋方）视角
 
     ── TODO H: 实现自对弈主循环 ─────────────────────────────────────────
-    以下是算法骨架，请补全标注的部分：
+    使模型与自身对弈一局（Self-Play），生成并返回用于后续强化的训练样本。
+    
+    一局自对弈本质上是在循环中每步用 MCTS 规划选择走子，并且存储该步产生的特征，
+    最终随着游戏结束收集真实的对局判定结果。
 
-    ```
-    board = chess.Board()
-    trajectory = []   # 存 (planes, mcts_pi, color)，color 用于最后填 value
-    step = 0
-    max_steps = config.get("max_game_length", 512)
-    temp_threshold = config["mcts"].get("temp_threshold", 30)
-
-    while not board.is_game_over() and step < max_steps:
-        # 1. 获取当前棋盘的 plane 编码
-        planes = ...
-
-        # 2. 确定当前温度
-        #    step < temp_threshold 时用 temperature=1.0（探索）
-        #    否则用 temperature=0（贪心）
-        temperature = ...
-
-        # 3. 用 MCTS 获取走法概率
-        pi = mcts.get_policy(board, add_noise=True)
-
-        # 4. 根据温度采样走法（提示：mcts.select_move 或直接从 pi 采样）
-        move = ...
-
-        # 5. 记录当前步的信息
-        trajectory.append((planes, pi, board.turn))
-
-        # 6. 执行走法
-        board.push(move)
-        step += 1
-
-    # 游戏结束后，确定结果
-    result = ...  # 从 board.outcome() 或 board.result() 获取
-
-    # 7. 回填 value：将绝对结果转换为每步当前方视角
-    samples = []
-    for planes, pi, color in trajectory:
-        # value = result 若 color == chess.WHITE 否则 -result
-        value = ...
-        samples.append((planes, pi, value))
-
-    return samples
-    ```
-
-    提示：
-      - board.outcome() 返回 None（游戏未结束）或 chess.Outcome 对象
-      - chess.Outcome.winner: chess.WHITE / chess.BLACK / None（平局）
-      - board.result()：返回 "1-0", "0-1", "1/2-1/2", "*"
+    引导与设计：
+      1. 数据收集 (Trajectory)：
+         在对弈进行时，由于胜负未知，我们需要暂存什么信息？
+         （提示：棋盘的局部特征 planes，此时 MCTS 产生的走法分布 π，当前移动方的标识）
+      2. 探索与温度退火：
+         在游戏的初期为了探索，可能需要设定 T=1.0。在游戏后期为了选择最优（或根据设置好的 config 阈值），该怎样调整温度？
+      3. 游戏结束的价值分配：
+         当遇到终局时，可以从 board 对象获取 outcome 或 result()。
+         拿到绝对赢家后，如何判定每一步的走棋方的 reward（赢为1，输为-1，平局为0）？
+         请在这里实现基于视角的 value 回填计算。
+         
+    返回值格式要求：List[Tuple[planes, pi, value]]
     ──────────────────────────────────────────────────────────────────
     """
     # YOUR CODE HERE

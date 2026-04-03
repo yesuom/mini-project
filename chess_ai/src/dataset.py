@@ -96,6 +96,15 @@ def parse_game(
         if move not in board.legal_moves:
             break
 
+        # ── TODO DS-1: 样本截断与数据质量过滤 ────────────────────────────
+        # 在真实的大规模对弈数据中，很多样本可能会严重引入噪声。
+        # 请在这里仔细思考并实现一定的过滤策略，例如：
+        #   - 发现游戏结局为未完成（'*'）时该怎么做？
+        #   - 当对局步数太长（比如 > 150步），到了极其枯燥的残局，是否还值得继续采入此状态？
+        #
+        # 引导：你可以根据自己的理解在此添加对噪声样本的丢弃策略。
+        # ──────────────────────────────────────────────────────────────────
+
         try:
             # 编码当前棋盘状态
             planes = board_to_planes(board)
@@ -225,7 +234,21 @@ class ChessDataset(Dataset):
         return len(self.values)
 
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        planes = torch.from_numpy(self.planes[idx])
+        planes = self.planes[idx]
+        policy = self.policies[idx]
+        value = self.values[idx]
+
+        # ── TODO DS-2: 棋盘的几何空间数据增强 (Data Augmentation) ──────────
+        # 回忆图像识别里的翻转操作（如水平/垂直镜像）。
+        # 在国际象棋中，将整个棋盘进行左右镜像翻转，是不是也能构成一局合法的象棋对弈状态？
+        # 它的局面价值 (value) 会改变吗？它对应的走法标签 (policy) 需要作何种等价变换？
+        #
+        # 引导：
+        #   - 只有当你确信可以写出与其配套的对 policy 标签的翻转映射规律时，才应该完成这一增强。
+        #   - 建议在主体训练跑通熟练以后再来挑战。
+        # ──────────────────────────────────────────────────────────────────
+
+        planes = torch.from_numpy(planes)
         policy = torch.from_numpy(self.policies[idx])
         value = torch.tensor(self.values[idx])
         return planes, policy, value
@@ -250,25 +273,23 @@ class ChessDataset(Dataset):
         """
         if cache_path and os.path.exists(cache_path):
             print(f"[Dataset] Loading from cache: {cache_path}")
-            data = np.load(cache_path)
-            instance = cls.__new__(cls)
-            instance.planes = data["planes"]
-            instance.policies = data["policies"]
-            instance.values = data["values"]
-            print(f"[Dataset] {len(instance)} positions loaded from cache")
-            return instance
+            # ── TODO DS-3(a): PGN 数据缓存加载机制 ─────────────────────────────
+            # 数据集从 PGN 语料解析非常缓慢。请从 cache_path 中把数据无缝加载到内存中。
+            # 引导：使用 numpy 的什么方法可以直接读取之前保存的 .npz 文件内容并实例化？
+            # ──────────────────────────────────────────────────────────────────
+            # YOUR CODE HERE
+            raise NotImplementedError("TODO DS-3(a): 请实现缓存加载")
 
         samples = load_pgn_samples(pgn_path, max_games=max_games, min_elo=min_elo)
         instance = cls(samples)
 
         if cache_path:
             os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-            np.savez_compressed(
-                cache_path,
-                planes=instance.planes,
-                policies=instance.policies,
-                values=instance.values,
-            )
+            # ── TODO DS-3(b): PGN 数据缓存保存机制 ─────────────────────────────
+            # 引导：使用 numpy 保存为高效的压缩格式
+            # ──────────────────────────────────────────────────────────────────
+            # YOUR CODE HERE
+            raise NotImplementedError("TODO DS-3(b): 请实现缓存保存")
             print(f"[Dataset] Saved cache to: {cache_path}")
 
         return instance

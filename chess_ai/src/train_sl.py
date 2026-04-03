@@ -32,8 +32,51 @@ from dataset import ChessDataset
 
 
 # ─────────────────────────────────────────────
-# 损失函数
+# 损失函数与评估指标
 # ─────────────────────────────────────────────
+
+@torch.no_grad()
+def compute_accuracy(policy_logits: torch.Tensor, policy_target: torch.Tensor, top_k: tuple = (1, 3, 5)) -> dict:
+    """
+    ── TODO SL-2: 实现 Top-K 准确率计算 ──────────────────────────────────
+    分类问题的 Cross-Entropy loss 低并不必然代表预测结果 100% 正确。
+    在国际象棋中，我们希望模型往往能在前几的选择中命中专家走法。
+    
+    请根据网络输出的原始 logits 和真实的 target，计算 Top-K 准确率。
+    返回格式：{"top1": float, "top3": float, ...}
+    
+    引导：
+      - 如何用 torch.topk 获取模型预测的 Top K 索引？
+      - 怎样把预测的索引范围与正确的目标标签相匹配？
+      - 对于一个 batch 的维度如何求平均？
+    ──────────────────────────────────────────────────────────────────────
+    """
+    # YOUR CODE HERE
+    raise NotImplementedError("TODO SL-2: 请实现 Top-K 准确率计算")
+
+
+class EarlyStopping:
+    """
+    ── TODO SL-3: 实现早停机制 (Early Stopping) ──────────────────────────
+    工程实践中，为了防止模型在训练集上过拟合，我们会在验证集 loss 不再降低时
+    提前终止训练。
+    
+    请设计并实现一个能在训练循环中使用的早停类。
+    
+    引导：
+      - 你需要跟踪哪些状态量？（如 best_loss, patience_counter）
+      - step 方法的输入和输出该如何设计？
+      - 当验证集 loss 在 min_delta 范围内波动时，算不算改善？
+    ──────────────────────────────────────────────────────────────────────
+    """
+    def __init__(self, patience: int = 5, min_delta: float = 1e-4):
+        # YOUR CODE HERE
+        pass
+
+    def step(self, val_loss: float) -> bool:
+        # YOUR CODE HERE
+        raise NotImplementedError("TODO SL-3: 请实现早停判断逻辑")
+
 
 def compute_loss(
     policy_logits: torch.Tensor,
@@ -118,11 +161,16 @@ def train_one_epoch(
         # 计算损失（你来实现 compute_loss）
         loss, loss_p, loss_v = compute_loss(policy_logits, value_pred, policy_target, value_target)
 
-        # 反向传播
-        optimizer.zero_grad()
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(net.parameters(), grad_clip)
-        optimizer.step()
+        # ── TODO SL-4: 实现梯度反向传播与优化 ────────────────────────────
+        # 此处是深度学习训练的核心。有了联合 loss 之后，请完成网络参数的更新。
+        #
+        # 引导：
+        #   - 在 backward 之前我们要对优化器做什么操作以防止梯度累加？
+        #   - 什么是梯度裁剪（Gradient Clipping）？为什么它很重要？如何应用 grad_clip？
+        #   - 优化器什么时候 step？
+        # ──────────────────────────────────────────────────────────────────
+        # YOUR CODE HERE
+        raise NotImplementedError("TODO SL-4: 请实现模型反向传播与梯度更新")
 
         total_loss += loss.item()
         total_policy += loss_p.item()

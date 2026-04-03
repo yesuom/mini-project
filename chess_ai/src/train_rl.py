@@ -34,6 +34,22 @@ from train_sl import compute_loss  # 复用 SL 的损失函数
 # 模型评估对弈（完整提供）
 # ─────────────────────────────────────────────
 
+def estimate_elo_gain(win_rate: float, base_elo_diff: int = 0) -> float:
+    """
+    ── TODO RL-1: 根据胜率估算 ELO 增量 ──────────────────────────────────
+    在评估中，新模型如果取得一定胜率，意味着其 ELO 强于旧模型。
+    
+    请根据给定的胜率 win_rate，推算新模型比旧模型强了多少 ELO 分。
+    
+    引导：
+      - 查阅 ELO 评级系统的预期胜率公式：E = 1 / (1 + 10^(-ΔElo/400))
+      - 利用上述公式反推 ΔElo 的解析表达式。
+    ──────────────────────────────────────────────────────────────────────
+    """
+    # YOUR CODE HERE
+    raise NotImplementedError("TODO RL-1: 请实现 ELO 增量估算")
+
+
 def play_match(
     net_new: ChessNet,
     net_old: ChessNet,
@@ -112,13 +128,15 @@ def rl_train_step(
       1. 从 buffer.sample(batch_size) 获取 (planes, policies, values)
       2. 转换为 torch tensor，移到 device
       3. 调用 net(planes) 获取 (policy_logits, value_pred)
-      4. 调用 compute_loss(...) 计算损失
-      5. 反向传播（zero_grad → backward → clip_grad → step）
+      4. 调用 compute_loss 计算损失
+      5. 反向传播与优化（不要忘记梯度裁剪！）
 
-    注意：RL 阶段的 policy_target 是 MCTS 概率分布（软标签），
-          不是 one-hot，但 compute_loss 同样适用。
-
-    返回 dict: {"loss": float, "loss_policy": float, "loss_value": float}
+    ── TODO RL-3 (进阶): 梯度范数监控 ────────────────────────────────────
+    在 RL 训练中，数据分布是不断变化的，很容易遇到梯度爆炸或消失问题。
+    请补充计算并记录当前网络所有参数的 L2 梯度范数，将其添加到返回的字典中。
+    
+    引导：
+      - 遍历 net.parameters()，如果 p.grad 不为 None，累加其平方和后再开方。
     ──────────────────────────────────────────────────────────────────────
     """
     net.train()
@@ -229,6 +247,11 @@ def main(config_path: str):
               f"(threshold: {eval_cfg['update_threshold']})")
 
         # 步骤 6: 若新模型更好，更新最优模型
+        # ── TODO RL-2: 模型更新策略的超参数敏感性分析 ─────────────────────
+        # 当前 update_threshold 直接从 config 获取（通常大于 0.5）。
+        # 请思考并尝试：如果你把该阈值设为 0.5 会怎样？如果设为 0.6 又会怎样？
+        # 较高的阈值是否总是更好？为什么？
+        # ──────────────────────────────────────────────────────────────────
         if win_rate >= eval_cfg["update_threshold"]:
             best_net = copy.deepcopy(net)
             print(f"[RL] ✓ Model updated! Win rate: {win_rate:.3f}")

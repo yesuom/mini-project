@@ -16,12 +16,12 @@ chess_ai/
 ├── src/
 │   ├── board.py             # 棋盘编码（TODO: 通道编码逻辑）
 │   ├── model.py             # ResNet 双头网络（TODO: ResBlock + Heads）
-│   ├── dataset.py           # PGN 解析（完整实现）
-│   ├── mcts.py              # MCTS（TODO: PUCT + 反向传播）
+│   ├── dataset.py           # PGN 解析（TODO: 数据过滤、增强与缓存）
+│   ├── mcts.py              # MCTS（TODO: PUCT/反推/模拟/温度采样等）
 │   ├── self_play.py         # 自对弈（TODO: 游戏主循环）
-│   ├── train_sl.py          # SL 训练（TODO: 损失函数）
-│   ├── train_rl.py          # RL 精炼（TODO: RL 训练步）
-│   └── evaluate.py          # 评估（完整实现）
+│   ├── train_sl.py          # SL 训练（TODO: 优化器、早停与评估指标）
+│   ├── train_rl.py          # RL 精炼（TODO: RL步、ELO估算、梯度监控）
+│   └── evaluate.py          # 评估（TODO: PGN导出与置信区间）
 ├── scripts/
 │   └── download_data.py     # 数据下载（完整实现）
 ├── data/pgn/                # 存放 PGN 数据（需手动创建或用脚本下载）
@@ -81,15 +81,24 @@ python evaluate.py --model ../checkpoints/rl/best.pt --vs stockfish \
 | 文件 | TODO | 描述 |
 |------|------|------|
 | `board.py` | TODO 1-5 | 棋盘→17通道 tensor 编码 |
-| `model.py` | TODO A | `ResBlock` 残差块 |
-| `model.py` | TODO B | `PolicyHead` 策略头 |
-| `model.py` | TODO C | `ValueHead` 价值头 |
-| `mcts.py` | TODO D | `select_child`：PUCT 公式 |
-| `mcts.py` | TODO E | `backpropagate`：反向传播 |
-| `mcts.py` | TODO F | `_simulate`：单次 MCTS 模拟 |
-| `self_play.py` | TODO H | `play_one_game`：自对弈主循环 |
-| `train_sl.py` | TODO G | `compute_loss`：联合损失函数 |
-| `train_rl.py` | TODO I | `rl_train_step`：RL 训练步 |
+| `model.py` | TODO A-C | 残差块与策略/价值头的实现 |
+| `dataset.py` | TODO DS-1 | 样本截断与极端残局数据质量过滤 |
+| `dataset.py` | TODO DS-2 | 探索棋盘特征翻转的数据增强方案 |
+| `dataset.py` | TODO DS-3 | PGN 语料 Numpy 数据持久化写入与读取机制 |
+| `mcts.py` | TODO D-F | PUCT 公式、反向传播逻辑及 MCTS 树木主循环 |
+| `mcts.py` | TODO MCTS-1 | 基于探索程度的概率分布非线性温度采样策略 |
+| `mcts.py` | TODO MCTS-2 | 从搜索完成的根节点提取动作统计指标与先验概率 |
+| `self_play.py` | TODO H | 利用 MCTS 实现强化学习所需的自我对局推演环境 |
+| `train_sl.py` | TODO G | AlphaZero 格式的联合损失函数（价值/策略） |
+| `train_sl.py` | TODO SL-2 | Top-K 准确率模型评价系统 |
+| `train_sl.py` | TODO SL-3 | 防止模型过拟合的早停 (Early Stopping) 判断类 |
+| `train_sl.py` | TODO SL-4 | 补充包括防梯度累加与梯度裁剪的核心反向传播 |
+| `train_rl.py` | TODO I | 自对弈经验数据中的深度强化学习反向传播修正步 |
+| `train_rl.py` | TODO RL-1 | 按 Elo 系统统计模型预估性能增量数学方法 |
+| `train_rl.py` | TODO RL-2 | 训练阶段不同接受率与温度阈值的灵敏度分析 |
+| `train_rl.py` | TODO RL-3 | (进阶) 自对弈训练环节参数梯度范数监控实现 |
+| `evaluate.py` | TODO EVAL-1 | 模拟比赛中对局优胜率指标科学的 Wilson 置信区间 |
+| `evaluate.py` | TODO EVAL-2 | 供复盘观测的国际象棋 PGN 解析树建立与导出模块 |
 
 ---
 

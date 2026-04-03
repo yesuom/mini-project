@@ -128,6 +128,23 @@ def play_game(
 # 批量评估
 # ─────────────────────────────────────────────
 
+def win_rate_confidence_interval(wins: int, total: int, confidence: float = 0.95) -> tuple:
+    """
+    ── TODO EVAL-1: 计算胜率的置信区间 (Confidence Interval) ─────────────
+    在有限次数的评估比赛中（比如仅仅测 20 局），如果得到模型胜率为 0.6，
+    这能否说明它真的比旧模型好？
+    
+    请根据统计学知识，计算并返回模型胜率区间的上下限。
+    
+    引导：
+      - 虽然简单的正态近似 (Normal approximation)可以计算，但面对极小或极大胜率时可能会失效。
+      - 你可以去查阅威尔逊区间 (Wilson score interval) 的原理和公式，以更科学地评价模型能力差距。
+    ──────────────────────────────────────────────────────────────────────
+    """
+    # YOUR CODE HERE
+    raise NotImplementedError("TODO EVAL-1: 请实现胜率置信区间的计算")
+
+
 def evaluate_vs_opponent(
     our_player: MCTSPlayer,
     opponent,
@@ -194,8 +211,24 @@ def evaluate_vs_opponent(
 
 
 # ─────────────────────────────────────────────
-# 打印棋盘（调试用）
+# 打印或保存棋盘信息
 # ─────────────────────────────────────────────
+
+def save_game_as_pgn(board_history: list, result: str, path: str):
+    """
+    ── TODO EVAL-2: 导出对局游戏记录为 PGN ───────────────────────────────
+    为了能够在 Lichess 等网页界面复盘分析我们的模型到底在走些什么怪异着法，
+    我们需要将单局游戏的所有对弈步骤串成 .pgn 格式并保存。
+    
+    引导：
+      - 如何使用 chess.pgn.Game() 创建空对局？
+      - 怎样在循环中不断使用 node.add_variation(move) 逐步添加走法并建立变例树？
+      - 最终怎样将 game 带上 Result 等 header 属性打印写入到文本文件中？
+    ──────────────────────────────────────────────────────────────────────
+    """
+    # YOUR CODE HERE
+    raise NotImplementedError("TODO EVAL-2: 请实现对局 PGN 保存逻辑")
+
 
 def print_board(board: chess.Board, last_move: chess.Move = None):
     """以 Unicode 方式打印棋盘。"""

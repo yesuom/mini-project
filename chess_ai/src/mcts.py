@@ -238,32 +238,22 @@ class MCTS:
         执行一次 MCTS 模拟（Selection → Expansion → Backpropagation）。
 
         ── TODO F: 实现单次 MCTS 模拟 ───────────────────────────────────
-        步骤：
-          1. Selection:
-               从 root 出发，不断调用 node.select_child(c_puct)，
-               同时在 board 上 push 走法，直到到达叶节点。
-               记录路径上经过的所有走法（用于之后 pop）。
-
-          2. Check terminal:
-               如果 board.is_game_over()，直接用规则判断 value：
-                 - 白方赢：若当前方是白方，value=1；否则 value=-1
-                 - 黑方赢：类似
-                 - 平局：value=0
-               跳到步骤 4。
-
-          3. Expansion:
-               调用 self._evaluate(board) 获取 (policy, value)
-               如果叶节点未展开，调用 leaf.expand(policy, board)
-
-          4. Backpropagation:
-               调用 leaf.backpropagate(value)
-
-          5. 还原棋盘：
-               for _ in moves_made: board.pop()
-
-        注意：
-          - value 始终从当前方视角（backpropagate 内部会自动翻转）
-          - 游戏结束时不调用神经网络
+        请完整实现 AlphaZero 论文中 MCTS 的一次模拟过程（Simulate），
+        分为三个核心阶段：Selection, Expansion, Backpropagation。
+        
+        要求与引导：
+          1. 树的遍历与节点选择 (Selection)
+             - 如何沿着 PUCT 值最大的路径找到叶节点？
+             - 在棋盘上如何同步模拟状态（push 走法）？
+          2. 终止状态判断
+             - 如果到达棋局终点（is_game_over），应该如何直接根据规则确定胜负价值（value），而不调用神经网络？
+          3. 节点展开与评估 (Expansion)
+             - 对于未展开的叶节点，如何使用神经网络对其进行局面评估？
+             - 如何将模型的 policy 概率挂载到新创建的子节点上？
+          4. 价值回传 (Backpropagation)
+             - 沿树返回，利用收集到的价值更新各级父节点的 N 和 W。
+          5. 状态还原
+             - 模拟结束后，请确保棋盘状态（board）恢复原样（pop）。
         ──────────────────────────────────────────────────────────────────
         """
         # YOUR CODE HERE
@@ -310,6 +300,21 @@ class MCTS:
             mask = get_legal_move_mask(board).astype(np.float32)
             return mask / mask.sum() if mask.sum() > 0 else mask
 
+    def get_visit_stats(self, board: chess.Board) -> dict:
+        """
+        ── TODO MCTS-2: 搜索树访问统计与分析 ──────────────────────────────
+        实现此方法，在运行多次模拟（通过 get_policy 可以触发隐式树构建）后提取根节点
+        各子节点的统计信息。
+        这不仅对调试至关重要，也是我们在真实对弈界面上展示"模型思考过程"的核心源泉。
+        
+        引导：
+          - 返回信息里应当包含哪些细节？（比如各合法走法的访问次数 N，平均价值 Q，先验概率 P）
+          - 如何找出最优（访问最多）那一步？
+        ──────────────────────────────────────────────────────────────────
+        """
+        # YOUR CODE HERE
+        raise NotImplementedError("TODO MCTS-2: 请实现搜索统计信息提取")
+
     def select_move(self, board: chess.Board, temperature: float = 1.0) -> chess.Move:
         """
         根据 MCTS 策略和温度采样一个走法。
@@ -342,9 +347,16 @@ class MCTS:
         if temperature == 0 or temperature < 1e-6:
             chosen_idx = np.argmax(legal_pi)
         else:
-            # 按温度调整：pi^(1/T) 然后归一化
-            adjusted = np.power(legal_pi + 1e-8, 1.0 / temperature)
-            adjusted /= adjusted.sum()
-            chosen_idx = np.random.choice(NUM_MOVES, p=adjusted)
+            # ── TODO MCTS-1: 实现温度采样机制 ─────────────────────────────
+            # 在 AlphaZero 中，探索程度由温度参数 T（temperature）控制。
+            # 请利用得到的动作先验概率 legal_pi，对其进行温度放缩后，采样出一个具体的动作。
+            # 
+            # 引导：
+            #   - 放缩公式一般为 pi^(1/T)。
+            #   - 放缩后的概率分布可能会不再加和为1，你需要做一遍归一化（注意加非常小的 epsilon 防除零）。
+            #   - 使用 np.random.choice 进行随机构建。
+            # ──────────────────────────────────────────────────────────────
+            # YOUR CODE HERE
+            raise NotImplementedError("TODO MCTS-1: 请实现温度采样")
 
         return _index_to_move(chosen_idx, board)
