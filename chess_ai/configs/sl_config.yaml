@@ -1,0 +1,33 @@
+# ====================================================
+# Supervised Learning (SL) 阶段超参数配置
+# ====================================================
+
+data:
+  pgn_dir: "data/pgn"           # PGN 文件所在目录
+  cache_dir: "data/cache"       # 预处理缓存目录
+  max_games: 100000             # 最多加载多少局对局
+  min_elo: 2000                 # 数据筛选：双方最低 ELO
+  val_split: 0.05               # 验证集比例
+
+model:
+  size: "medium"                # small / medium / large
+  # small:  6 blocks, 128 channels
+  # medium: 10 blocks, 256 channels (RTX 3050 推荐)
+  # large:  20 blocks, 256 channels
+
+training:
+  batch_size: 256
+  epochs: 10
+  learning_rate: 1.0e-3
+  lr_scheduler: "cosine"       # cosine / step / none
+  weight_decay: 1.0e-4         # L2 正则系数 (lambda)
+  grad_clip: 1.0               # 梯度裁剪最大范数
+  num_workers: 4               # DataLoader worker 数量
+
+checkpoint:
+  save_dir: "checkpoints/sl"
+  save_every: 1                # 每 N epoch 保存一次
+  resume: null                 # 若要从某个 checkpoint 继续，填路径
+
+device: "cuda"                 # cuda / cpu
+seed: 42

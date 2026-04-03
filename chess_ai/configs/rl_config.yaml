@@ -1,0 +1,44 @@
+# ====================================================
+# Reinforcement Learning (RL) 阶段超参数配置
+# ====================================================
+
+model:
+  size: "medium"
+  sl_checkpoint: "checkpoints/sl/best.pt"    # 从 SL checkpoint 继续
+
+mcts:
+  num_simulations: 200         # 每步MCTS模拟次数（越多越强但越慢）
+  c_puct: 2.0                  # PUCT 探索常数
+  temperature: 1.0             # 自对弈前期走法采样温度
+  temp_threshold: 30           # 超过此步数后温度降为 0（贪心）
+  dirichlet_alpha: 0.3         # 根节点 Dirichlet 噪声强度
+  dirichlet_epsilon: 0.25      # 噪声混合比例
+
+self_play:
+  games_per_iter: 50           # 每轮迭代自对弈局数
+  max_game_length: 512         # 单局最大步数（防止死循环）
+
+replay_buffer:
+  max_size: 500000             # Replay Buffer 最大容量（按位置计）
+  min_size: 10000              # 开始训练前 Buffer 最小量
+
+training:
+  batch_size: 512
+  train_steps_per_iter: 1000  # 每轮RL迭代训练多少步
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+
+evaluation:
+  eval_games: 20               # 每轮评估：新模型 vs 旧模型局数
+  update_threshold: 0.55       # 新模型胜率超过此值才更新 best model
+
+checkpoint:
+  save_dir: "checkpoints/rl"
+  save_every: 1                # 每轮迭代保存
+
+rl:
+  num_iterations: 20           # 总共进行多少轮 RL 迭代
+
+device: "cuda"
+seed: 42

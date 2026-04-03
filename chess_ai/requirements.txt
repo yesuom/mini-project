@@ -1,0 +1,10 @@
+torch>=2.0
+python-chess>=1.10
+numpy>=1.24
+pyyaml>=6.0
+tqdm>=4.65
+zstandard>=0.21       # 用于解压 Lichess .zst 数据文件
+requests>=2.31        # 用于从 Lichess API 下载数据
+
+# 可选：用于 Stockfish 评估
+# stockfish>=3.28     # 需要先在本地安装 Stockfish 二进制文件
